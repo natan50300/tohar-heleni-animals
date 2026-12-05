@@ -1,0 +1,19 @@
+{
+  "name": "tohar-heleni-animals",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy": "node scripts/deploy.mjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.5",
+    "vite": "^8.3.2"
+  },
+  "dependencies": {
+    "@fontsource/varela-round": "^5.3.0"
+  }
+}
