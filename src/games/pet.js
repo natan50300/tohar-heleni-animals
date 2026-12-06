@@ -9,7 +9,7 @@ const HEART = '<svg viewBox="0 0 24 24"><path d="M12 21.4l-1.5-1.3C5.4 15.4 2 12
 export default {
   id: 'pet',
   title: 'ליטופים',
-  sub: 'לגילאי שנה-שנתיים: מלטפים חיה',
+  sub: 'מלטפים חיה רכה',
   icon: 'kitten',
   color: ['#ffe0c2', '#ffa36b'],
   mount(stage) {

@@ -105,10 +105,9 @@ function home() {
     a.append(img(g.icon, 'game-pop'), el('span', 'game-title', g.title), el('span', 'game-sub', g.sub));
     return a;
   };
-  const little = el('div', 'games');
-  LITTLE.forEach((g, i) => little.append(card(g, i)));
+  // All the games together in one list.
   const grid = el('div', 'games');
-  BIGGER.forEach((g, i) => grid.append(card(g, i)));
+  GAMES.forEach((g, i) => grid.append(card(g, i)));
   const books = el('a', 'game-card books');
   books.href = BOOKS;
   books.style.setProperty('--a', '#f6e7cf');
@@ -121,7 +120,7 @@ function home() {
     'credits',
     'ציורי החיות והרקעים נוצרו במיוחד עם ChatGPT. קולות החיות הם הקלטות אמיתיות מארכיון BBC Sound Effects (רישיון RemArc, לשימוש אישי ומשפחתי).',
   );
-  page.append(head, hero, strip, el('h2', 'section-title', 'לקטנטנות (גיל שנה-שנתיים)'), little, el('h2', 'section-title', 'משחקים'), grid, foot);
+  page.append(head, hero, strip, el('h2', 'section-title', 'משחקים'), grid, foot);
   app.replaceChildren(page);
   document.title = 'החיות של טוהר והלני';
 }

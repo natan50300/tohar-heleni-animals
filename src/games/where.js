@@ -10,7 +10,7 @@ const ROUNDS = 5;
 export default {
   id: 'where',
   title: 'איפה ה...?',
-  sub: 'לגיל שנתיים: מוצאים חיה',
+  sub: 'שומעים שם ומוצאים חיה',
   icon: 'dog',
   color: ['#b8f0a0', '#45b36b'],
   mount(stage) {

@@ -9,7 +9,7 @@ const WHO = GROWNUPS.filter((id) => sizeOf(id) <= 0.8 && ANIMALS[id].g !== 'sea'
 export default {
   id: 'peekaboo',
   title: 'קוקו!',
-  sub: 'לגילאי שנה-שנתיים: מי מתחבא?',
+  sub: 'נוגעים בשיח ומי קופץ?',
   icon: 'rabbit',
   color: ['#ffd1e8', '#ff8fb8'],
   mount(stage) {

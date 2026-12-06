@@ -33,7 +33,7 @@ function toot() {
 export default {
   id: 'train',
   title: 'רכבת החיות',
-  sub: 'לגילאי שנה-שנתיים: צ׳וּ-צ׳וּ!',
+  sub: 'צ׳וּ-צ׳וּ! מי בקרון?',
   icon: 'elephant',
   color: ['#9fe3ff', '#4f9df0'],
   mount(stage) {

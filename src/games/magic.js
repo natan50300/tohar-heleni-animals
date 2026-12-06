@@ -6,7 +6,7 @@ import { el, img, burst, pick, rand, backdrop } from '../util.js';
 export default {
   id: 'magic',
   title: 'מגע קסם',
-  sub: 'לתינוקות: נוגעים איפה שרוצים',
+  sub: 'נוגעים בכל מקום ומופיעה חיה',
   icon: 'butterfly',
   color: ['#c9b6ff', '#7f8cff'],
   mount(stage) {
