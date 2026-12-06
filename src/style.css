@@ -2373,3 +2373,44 @@ a {
     display: none;
   }
 }
+
+/* Petting: next / previous animal */
+.pet-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 10;
+  height: 56px;
+  min-width: 56px;
+  padding: 0 14px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 18px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: var(--shadow-big);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.2s var(--spring);
+}
+.pet-nav b {
+  font-size: 32px;
+  line-height: 1;
+}
+.pet-nav:active {
+  transform: scale(0.9);
+}
+.pet-nav.next {
+  left: 10px;
+}
+.pet-nav.prev {
+  right: 10px;
+  justify-content: center;
+}
+@media (orientation: portrait) {
+  .pet-nav {
+    top: auto;
+    bottom: 44px;
+  }
+}

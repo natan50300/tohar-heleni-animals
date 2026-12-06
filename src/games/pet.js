@@ -19,13 +19,24 @@ export default {
     meter.append(fill);
     stage.append(scene);
     let index = Math.floor(Math.random() * CUDDLY.length);
+    let turn = 0;
     preload(CUDDLY.map((id) => ANIMALS[id].snd));
 
-    function show() {
-      const id = CUDDLY[index++ % CUDDLY.length];
+    // Buttons to move to the next (or previous) animal any time.
+    const next = el('button', 'pet-nav next', '<span>חיה הבאה</span><b>‹</b>');
+    const prev = el('button', 'pet-nav prev', '<b>›</b>');
+    prev.setAttribute('aria-label', 'חיה קודמת');
+    next.addEventListener('click', () => show(1));
+    prev.addEventListener('click', () => show(-1));
+
+    function show(step = 0) {
+      index = (index + step + CUDDLY.length) % CUDDLY.length;
+      const id = CUDDLY[index];
       const a = ANIMALS[id];
+      const mine = ++turn;
       const pic = img(id, 'pet-animal');
-      scene.replaceChildren(backdrop(a.g === 'home' ? 'home' : a.g), pic, meter, el('div', 'peek-hint', 'מלטפים עם האצבע'));
+      scene.replaceChildren(backdrop(a.g === 'home' ? 'home' : a.g), pic, meter, prev, next, el('div', 'peek-hint', 'מלטפים עם האצבע'));
+      if (step) say(a.he, 300);
       fill.style.width = '0%';
       bump(pic, 'arrive');
       let love = 0;
@@ -58,7 +69,7 @@ export default {
           await animalVoice(id, pic, { text: '♥' });
           say(`${a.he} ${a.f ? 'שמחה' : 'שמח'}!`, 300);
           await wait(2600);
-          if (stage.isConnected) show();
+          if (stage.isConnected && mine === turn) show(1);
         }
       };
       pic.addEventListener('pointerdown', (e) => {
