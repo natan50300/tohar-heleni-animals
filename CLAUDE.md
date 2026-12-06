@@ -19,22 +19,26 @@
 
 ## מבנה
 
-- `src/main.js` – דף הבית, ניתוב לפי `#/<game>`, כפתורי מנגינה ♪ ודיבור 🗣️, בדיקת גרסה חדשה.
-- `src/data.js` – כל החיות: שם בעברית, `snd` (קובץ צליל), `rate` (גובה), `says` (הקול בכתב), `home` (חווה/בית/ג׳ונגל/ים/שלג/יער), `f: 1` לנקבה (דקדוק). גם אוכל, אמהות ומספרים.
-- `src/audio.js` – ניגון צלילים (`CLIP` = התחלה ואורך, `GAIN` = עוצמה), תווים מסונתזים, דיבור עברי (`speechSynthesis` he-IL), מנגינות רקע (יום ולילה), ינשוף מסונתז (`hoot`).
-- `src/util.js` – עזרים: `img`, `tap` (pointerdown), `animalVoice`, `burst`, `confetti`. `src/fly.js` – הטסת תמונה ליעד.
-- `src/games/*.js` – 12 משחקים. כל אחד: `{id, title, sub, icon, color, mount(stage) → cleanup}`. נרשמים ב-`GAMES` ב-main.js.
-- `public/img/*.webp` – דמויות Fluent Emoji 3D של מיקרוסופט (MIT), 256px. המקור ב-`raw/fluent/`.
-- `public/sounds/*.mp3` – Mixkit (חינם), וגם הצלילים מפרויקט הספרים (Suno, Wikimedia).
-- `public/art/` – איורי ChatGPT של הבנות (דף הבית ומסך לילה טוב).
+- `src/main.js` – דף הבית (גיבור, סרט חיות, "לקטנטנות" = 5 משחקים לגיל שנה-שנתיים, "משחקים" = 13), ניתוב `#/<game>`, כפתורי מנגינה ודיבור (אייקוני SVG), בדיקת גרסה.
+- `src/data.js` – 96 חיות: `he`, `snd` (קובץ צליל), `rate`, `says`, `g` (קבוצה: farm/home/safari/jungle/sea/snow/forest/garden), `f: 1` לנקבה. גם `GROUPS`, `BABIES` (אמא→תינוק אמיתי), `GROWNUPS`, `FOOD`, `SIZE`/`sizeOf` (גודל יחסי), `FLIERS`, מספרים.
+- `src/audio.js` – ניגון (`PEAK` = עוצמה נמדדת לכל הקלטה, מיישר עוצמות), תווים, `oops()` = צליל "לא נורא" עדין + מילה טובה בטעות, דיבור עברי, מנגינות.
+- `src/util.js` – `img` (animals/), `foodImg`, `propImg`, `backdrop(רקע)`, `tap`, `animalVoice`, `burst` (כוכבים/לבבות SVG), `cheer`, `progress`.
+- `src/games/*.js` – 18 משחקים. כל אחד `{id,title,sub,icon,color,mount(stage)→cleanup}`.
+- `public/animals/` – ציורי חיות ריאליסטיים מ-ChatGPT (דפים של 6 חיות על רקע שקוף) חתוכים ב-`scripts/slice.mjs`. המקור ב-`raw/sheets/`.
+- `public/food/`, `public/props/` – אוכל ומחבואים (אותה שיטה, `OUT=public/food node scripts/slice.mjs ...`).
+- `public/bg/` – 9 רקעים מצוירים מ-ChatGPT (farm safari jungle sea snow forest garden home night). `node scripts/bg.mjs <name>` ממיר מ-`raw/bg/<name>.png`.
+- `public/sounds/` – הקלטות אמיתיות מארכיון BBC Sound Effects (רישיון RemArc, שימוש אישי). `scripts/sounds.mjs` = רשימת id + התחלה + אורך, חותך MP3 בלי קידוד מחדש.
+- `public/art/` – איורי ChatGPT של הבנות (דף הבית ולילה טוב).
 
 ## הוספת חיה / משחק
 
-- חיה: להוריד `https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/<Name>/3D/<name>_3d.png` ל-`raw/fluent/`, להמיר ל-webp (sharp, quality 88), ולהוסיף שורה ב-`data.js`.
-- צליל Mixkit: `https://assets.mixkit.co/active_storage/sfx/ID/ID-preview.mp3`. אני לא שומע: למדוד RMS בחלונית הדפדפן (התחלה, אורך, עוצמה) ולכוון `CLIP`/`GAIN`. הקלטות "סביבה" ארוכות (למשל ינשוף ביער) לא מתאימות.
-- משחק: קובץ ב-`src/games/`, להוסיף ל-`GAMES`, ו-CSS ב-`style.css`.
+- חיה: ב-ChatGPT לבקש דף "6 חיות בגריד 2x3, רקע שקוף" באותו סגנון (premium realistic 3D, NOT cartoon), להוריד ל-`raw/sheets/`, `node scripts/slice.mjs raw/sheets/X.png id1..id6`, לבדוק ב-`node scripts/sheet-preview.mjs ids` (תמונה ב-%TEMP%/cut.jpg), ולהוסיף ל-`data.js` (+ SIZE).
+- צליל: לחפש ב-API של BBC (`POST https://sound-effects-api.bbcrewind.co.uk/api/sfx/search`), למצוא חלון טוב (RMS), להוסיף ל-`PICKS` ב-sounds.mjs ולמדוד peak ל-`PEAK`.
+- משחק: קובץ ב-`src/games/`, להוסיף ל-`LITTLE` או `BIGGER` ב-main.js, CSS ב-`style.css`.
+- שימו לב: הדף מימין לשמאל. כל דבר שנחתך לפי מיקום (הפאזל) צריך `direction: ltr`.
 
 ## בדיקה ופרסום
 
-- תצוגה מקומית: `npx vite` (בחלונית הדפדפן: config בשם `animals` ב-launch.json, פורט 5190), כתובת `/tohar-heleni-animals/`. לבדוק ב-844x390 (טלפון לרוחב) וב-375x812 (לאורך).
+- תצוגה מקומית (לבדוק גם במחשב 1366x768): `npx vite` (בחלונית הדפדפן: config בשם `animals` ב-launch.json, פורט 5190), כתובת `/tohar-heleni-animals/`. לבדוק ב-844x390 (טלפון לרוחב) וב-375x812 (לאורך).
 - פרסום: commit + push ל-main, ואז `npm run deploy` (בונה ודוחף `dist` ל-`gh-pages`).
+- כשמחליפים קבצים באותו שם (צלילים/תמונות): להעלות את מספר המטמון ב-`public/sw.js` (`animals-vN`), אחרת הטלפון ישמור את הישנים.
