@@ -2333,3 +2333,43 @@ a {
     height: 19vw;
   }
 }
+
+/* The animal row on the home page: arrows to move it on a computer */
+.ribbon-wrap {
+  position: relative;
+}
+.ribbon {
+  cursor: grab;
+  scroll-snap-type: x proximity;
+}
+.ribbon-arrow {
+  position: absolute;
+  top: 50%;
+  margin-top: -32px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--shadow-big);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  z-index: 5;
+  transition: transform 0.2s var(--spring);
+}
+.ribbon-arrow:active {
+  transform: scale(0.88);
+}
+.ribbon-arrow.start {
+  right: -6px;
+}
+.ribbon-arrow.end {
+  left: -6px;
+}
+@media (hover: none) {
+  .ribbon-arrow {
+    display: none;
+  }
+}

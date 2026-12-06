@@ -81,19 +81,63 @@ function home() {
   // A ribbon of real animals; each one answers a touch.
   const strip = el('section', 'strip');
   const ribbon = el('div', 'ribbon');
-  const who = shuffle(GROWNUPS).slice(0, 18);
+  // Every animal on the site, in a row that scrolls sideways (finger swipe, mouse drag, mouse wheel or the arrows).
+  const who = shuffle(GROWNUPS);
+  let dragged = false;
   who.forEach((id, i) => {
     const b = el('button', 'friend');
-    b.style.setProperty('--d', `${i * 60}ms`);
+    b.style.setProperty('--d', `${Math.min(i, 8) * 60}ms`);
     const pic = img(id);
+    pic.loading = 'lazy';
     b.append(pic, el('span', 'friend-name', ANIMALS[id].he));
-    tap(b, () => {
+    // "click" (not touch-down), so a swipe along the row scrolls instead of playing a sound.
+    b.addEventListener('click', () => {
+      if (dragged) return;
       animalVoice(id, pic);
       burst(pic, ['spark', 'star'], 6);
     });
     ribbon.append(b);
   });
-  strip.append(el('h2', 'section-title', 'נגעו בחיה ותשמעו אותה'), ribbon);
+  // Mouse: drag the row with the button held down.
+  ribbon.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const x0 = e.clientX;
+    const s0 = ribbon.scrollLeft;
+    dragged = false;
+    const move = (ev) => {
+      if (Math.abs(ev.clientX - x0) > 6) dragged = true;
+      if (dragged) ribbon.scrollLeft = s0 - (ev.clientX - x0);
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      setTimeout(() => (dragged = false), 0);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  });
+  // Mouse wheel: up/down moves the row sideways.
+  ribbon.addEventListener(
+    'wheel',
+    (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        ribbon.scrollLeft -= e.deltaY;
+      }
+    },
+    { passive: false },
+  );
+  const step = (dir) => ribbon.scrollBy({ left: dir * ribbon.clientWidth * 0.8, behavior: 'smooth' });
+  const toStart = el('button', 'ribbon-arrow start', '›');
+  const toEnd = el('button', 'ribbon-arrow end', '‹');
+  toStart.setAttribute('aria-label', 'קודם');
+  toEnd.setAttribute('aria-label', 'עוד חיות');
+  // Right-to-left page: "more" is to the left (negative scroll).
+  toStart.addEventListener('click', () => step(1));
+  toEnd.addEventListener('click', () => step(-1));
+  const wrap = el('div', 'ribbon-wrap');
+  wrap.append(ribbon, toStart, toEnd);
+  strip.append(el('h2', 'section-title', 'נגעו בחיה ותשמעו אותה'), wrap);
   preload(who.slice(0, 8).map((id) => ANIMALS[id].snd));
 
   const card = (g, i) => {
