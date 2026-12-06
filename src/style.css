@@ -1248,12 +1248,10 @@ a {
   object-fit: contain;
   object-position: center bottom;
   z-index: 1;
-  transform: translateY(14%);
+  /* Hidden completely: below the ground line, where the hiding place cuts it off. */
+  transform: translateY(115%);
   transition: transform 0.6s var(--spring);
   filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.3));
-}
-.hide-spot.has:not(.found) .peeker {
-  animation: peek 5s var(--peek-delay) ease-in-out infinite;
 }
 @keyframes peek {
   0%,
@@ -1267,7 +1265,7 @@ a {
   }
 }
 .hide-spot.found .peeker {
-  transform: translateY(-62%);
+  transform: translateY(-88%);
   z-index: 3;
 }
 

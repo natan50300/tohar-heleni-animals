@@ -19,20 +19,20 @@ export default {
 
     async function round() {
       const where = pick(Object.keys(SCENES));
-      const spots = landscape() ? 5 : 4;
-      const hiding = landscape() ? 3 : 2;
-      const props = shuffle(Array.from({ length: spots }, (_, i) => SCENES[where][i % SCENES[where].length]));
-      const who = sample(HIDERS, hiding);
+      // Three hiding places, one animal behind each, fully hidden until the place is touched.
+      const spots = 3;
+      const props = sample(SCENES[where], spots);
+      const who = sample(HIDERS, spots);
       preload(who.map((id) => ANIMALS[id].snd));
-      const holders = shuffle([...who, ...Array(spots - hiding).fill(null)]);
+      const holders = who;
       let found = 0;
       scene.replaceChildren(backdrop(where, 'hide-bg'));
       holders.forEach((id, i) => {
         const spot = el('div', 'hide-spot');
-        // Wide screen: one row, zig-zag. Tall screen: two rows of two.
+        // Wide screen: one row (the middle one a little further back). Tall screen: two at the back, one in front.
         const wide = landscape();
-        const back = wide ? i % 2 : i < 2 ? 1 : 0;
-        const x = wide ? ((i + 0.5) / spots) * 100 : (i % 2 ? 72 : 28) + (back ? -4 : 4);
+        const back = wide ? (i === 1 ? 1 : 0) : i < 2 ? 1 : 0;
+        const x = wide ? [18, 50, 82][i] : [27, 73, 50][i];
         Object.assign(spot.style, { left: `${x}%`, bottom: back ? (wide ? '20%' : '30%') : '5%', zIndex: back ? 2 : 4 });
         spot.style.setProperty('--k', back ? 0.82 : 1);
         const cover = propImg(props[i], 'cover');
@@ -42,8 +42,6 @@ export default {
           peek.style.setProperty('--h', `${Math.max(0.75, sizeOf(id)) * 100}%`);
           spot.prepend(peek);
           spot.classList.add('has');
-          // Now and then the hider peeks out a little.
-          spot.style.setProperty('--peek-delay', `${1 + Math.random() * 3}s`);
         }
         tap(spot, async () => {
           if (spot.classList.contains('found')) {
@@ -74,7 +72,7 @@ export default {
         scene.append(spot);
       });
       await wait(400);
-      if (stage.isConnected) say(who.length === 2 ? 'שתי חיות מתחבאות. איפה הן?' : 'שלוש חיות מתחבאות. איפה הן?');
+      if (stage.isConnected) say('שלוש חיות מתחבאות. איפה הן?');
     }
     round();
   },
