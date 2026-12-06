@@ -1,73 +1,87 @@
-// Feed the animals: the animal is hungry, which food does it want? Touch it (or drag it) to the animal.
-import { ANIMALS, FOOD, g } from '../data.js';
+// What do the animals eat? A hungry animal waits; give it the right food and it munches happily.
+import { ANIMALS, FOOD } from '../data.js';
 import { play, say, tada, oops, preload } from '../audio.js';
-import { el, img, tap, bump, burst, pick, sample, shuffle, wait, animalVoice, confetti } from '../util.js';
+import { el, img, foodImg, backdrop, tap, bump, burst, sample, shuffle, wait, cheer, progress, landscape, animalVoice } from '../util.js';
 import { flyTo } from '../fly.js';
+
+const EATERS = Object.keys(FOOD);
+const ROUNDS = 5;
 
 export default {
   id: 'feed',
-  title: 'מאכילים את החיות',
-  sub: 'מה כל חיה אוהבת לאכול?',
-  icon: 'carrot',
-  color: ['#ffb36b', '#ff6b8b'],
+  title: 'מה אוכלים?',
+  sub: 'מאכילים כל חיה במה שהיא אוהבת',
+  icon: 'rabbit',
+  color: ['#ffe27a', '#ff9c4a'],
   mount(stage) {
-    stage.classList.add('feed-game');
-    const eaters = Object.keys(FOOD);
-    preload([...eaters.map((id) => ANIMALS[id].snd), 'munch']);
-    let last = null;
-    let streak = 0;
-    let alive = true;
+    const prog = progress(ROUNDS);
+    const diner = el('div', 'diner');
+    const plate = el('div', 'plates');
+    stage.append(prog.node, diner, plate);
+    let round = 0;
+    let order = shuffle(EATERS);
+    preload(['munch']);
 
-    async function round() {
-      if (!alive) return;
-      stage.replaceChildren();
-      let who = pick(eaters);
-      while (who === last) who = pick(eaters);
-      last = who;
-      const hungry = el('div', 'hungry');
-      const pic = img(who, 'eater');
-      const tummy = el('div', 'tummy', 'רעב!');
-      hungry.append(pic, tummy);
-      const plate = el('div', 'plate');
-      const others = sample(eaters.filter((e) => e !== who), streak >= 4 ? 2 : 1).map((e) => FOOD[e].food);
-      const foods = shuffle([FOOD[who].food, ...others]);
-      stage.append(hungry, plate);
-      tummy.textContent = g(who, 'רעב!', 'רעבה!');
-      say(`ה${ANIMALS[who].he} ${g(who, 'רעב! מה הוא אוכל?', 'רעבה! מה היא אוכלת?')}`, 300);
+    async function next() {
+      if (round === ROUNDS) {
+        cheer(stage, 'כולם שבעים!');
+        say('כל הכבוד! כל החיות אכלו');
+        await wait(2600);
+        if (!stage.isConnected) return;
+        round = 0;
+        prog.set(0);
+        order = shuffle(EATERS);
+      }
+      const id = order.pop();
+      const { food, he } = FOOD[id];
+      const wrong = sample([...new Set(Object.values(FOOD).map((f) => f.food))].filter((f) => f !== food), landscape() ? 3 : 2);
+      preload([ANIMALS[id].snd]);
       let done = false;
 
-      foods.forEach((f) => {
-        const b = el('button', 'food');
-        const fi = img(f);
-        b.append(fi);
+      const pic = img(id, 'diner-pic');
+      const think = el('div', 'think');
+      think.append(el('span', '', '?'));
+      stage.querySelector('.soft-bg')?.remove();
+      stage.prepend(backdrop(ANIMALS[id].g, 'soft-bg'));
+      diner.replaceChildren(pic, think);
+      bump(pic, 'arrive');
+      tap(pic, () => animalVoice(id, pic));
+
+      plate.replaceChildren();
+      shuffle([food, ...wrong]).forEach((f, i) => {
+        const b = el('button', 'plate');
+        b.style.setProperty('--d', `${i * 80}ms`);
+        const fp = foodImg(f);
+        b.append(fp);
         tap(b, async () => {
           if (done) return;
-          if (f !== FOOD[who].food) {
-            bump(b, 'shake');
+          if (f === food) {
+            done = true;
+            think.remove();
+            tada();
+            await flyTo(fp, pic, { scale: 0.3, ms: 700 });
+            b.classList.add('eaten');
+            bump(pic, 'munching');
+            play('munch', { volume: 0.9 });
+            burst(pic, ['heart', 'spark', 'star'], 12);
+            await wait(900);
+            await animalVoice(id, pic, { name: false, text: 'יאמי!' });
+            say(`${ANIMALS[id].he} ${ANIMALS[id].f ? 'אוהבת' : 'אוהב'} ${he}`, 300);
+            round++;
+            prog.set(round);
+            await wait(2400);
+            if (stage.isConnected) next();
+          } else {
             bump(pic, 'no');
-            oops();
-            say('לא, תודה!');
-            return;
+            bump(b, 'shake');
+            oops(`לא תודה! ${ANIMALS[id].f ? 'היא רוצה' : 'הוא רוצה'} משהו אחר`);
           }
-          done = true;
-          await flyTo(fi, pic);
-          b.style.visibility = 'hidden';
-          bump(pic, 'munching');
-          play('munch');
-          burst(pic, ['red_heart', 'sparkles'], 10);
-          await wait(1000);
-          tada();
-          animalVoice(who, pic, { name: false });
-          say(`יאמי! ה${ANIMALS[who].he} ${g(who, 'אוכל', 'אוכלת')} ${FOOD[who].he}!`, 900);
-          if (++streak % 5 === 0) confetti();
-          await wait(3000);
-          round();
         });
         plate.append(b);
       });
+      await wait(500);
+      if (stage.isConnected) say(`${ANIMALS[id].he} ${ANIMALS[id].f ? 'רעבה' : 'רעב'}. מה ${ANIMALS[id].f ? 'היא אוכלת' : 'הוא אוכל'}?`);
     }
-
-    round();
-    return () => (alive = false);
+    next();
   },
 };

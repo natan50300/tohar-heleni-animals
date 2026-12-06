@@ -1,60 +1,66 @@
-// Bubbles float up with animals inside. Pop them!
-import { ANIMALS } from '../data.js';
-import { play } from '../audio.js';
-import { el, img, tap, burst, pick, rand, animalVoice } from '../util.js';
+// Bubbles under the sea: sea animals float up inside bubbles. Pop a bubble and the animal swims free.
+import { ANIMALS, inGroup } from '../data.js';
+import { play, preload } from '../audio.js';
+import { el, img, tap, burst, pick, rand, backdrop, animalVoice, landscape } from '../util.js';
 
-const INSIDE = ['cat', 'dog', 'duck', 'frog', 'pig', 'cow', 'monkey', 'penguin', 'rabbit', 'baby_chick', 'tropical_fish', 'octopus', 'lion', 'elephant', 'bear', 'owl', 'butterfly', 'honeybee', 'unicorn', 'turtle', 'koala', 'mouse'];
+const SEA = [...inGroup('sea'), 'penguin', 'goldfish', 'frog', 'duckling'];
 
 export default {
   id: 'bubbles',
-  title: 'בועות',
-  sub: 'מפוצצים בועות עם חיות',
-  icon: 'bubbles',
-  color: ['#7fd8ff', '#8f9bff'],
+  title: 'בועות בים',
+  sub: 'מפוצצים בועות ומשחררים חיות',
+  icon: 'clownfish',
+  color: ['#7fd8ff', '#2a6fd6'],
   mount(stage) {
-    stage.classList.add('bubble-sea');
-    let count = 0;
-    const timer = setInterval(spawn, 900);
-    spawn();
-    spawn();
+    const sea = el('div', 'sea');
+    const count = el('div', 'bubble-count', '0');
+    sea.append(backdrop('sea', 'sea-bg'), count);
+    stage.append(sea);
+    preload(['pop', 'bubbles', ...SEA.map((id) => ANIMALS[id].snd)]);
+    let popped = 0;
+    let timer = null;
 
-    function spawn() {
-      if (count >= 9 || document.hidden) return;
-      count++;
-      const size = rand(16, 26);
-      const b = el('button', 'bubble');
-      const who = pick(INSIDE);
-      b.append(img(who));
-      b.style.width = b.style.height = `${size}vmin`;
-      b.style.left = `${rand(2, 98 - size * (Math.min(innerWidth, innerHeight) / innerWidth))}%`;
-      b.style.animationDuration = `${rand(7, 11)}s, ${rand(2, 3.5)}s`;
-      const done = () => {
-        if (b.isConnected) {
+    function blow() {
+      if (!stage.isConnected) return;
+      const live = sea.querySelectorAll('.bubble:not(.popped)').length;
+      if (live < (landscape() ? 7 : 5)) {
+        const id = pick(SEA);
+        const size = rand(landscape() ? 17 : 24, landscape() ? 24 : 32);
+        const b = el('button', 'bubble');
+        b.style.setProperty('--size', `${size}vmin`);
+        b.style.setProperty('--t', `${rand(8, 12)}s`);
+        b.style.setProperty('--sway', `${rand(-6, 6)}vmin`);
+        const widthPct = (size * Math.min(innerWidth, innerHeight)) / innerWidth;
+        b.style.left = `${rand(2, 98 - widthPct)}%`;
+        const pic = img(id);
+        b.append(pic, el('span', 'shine'));
+        tap(b, () => {
+          if (b.classList.contains('popped')) return;
+          b.classList.add('popped');
+          play('pop', { rate: rand(0.9, 1.2) });
+          burst(b, ['dot', 'dot', 'spark'], 10);
+          // The animal stays where the bubble was, says hello, and swims away.
+          const r = b.getBoundingClientRect();
+          const s = sea.getBoundingClientRect();
+          const free = img(id, 'free');
+          Object.assign(free.style, { left: `${r.left - s.left + r.width * 0.15}px`, top: `${r.top - s.top + r.height * 0.15}px`, width: `${r.width * 0.7}px`, height: `${r.height * 0.7}px` });
+          sea.append(free);
           b.remove();
-          count--;
-        }
-      };
-      b.addEventListener('animationend', (e) => e.animationName === 'rise-up' && done());
-      tap(b, (e) => {
-        if (b.classList.contains('popped')) return;
-        b.classList.add('popped');
-        play('pop', { rate: rand(0.9, 1.3) });
-        burst({ x: e.clientX, y: e.clientY }, ['sparkles', 'bubbles'], 8);
-        // The animal drops out of its bubble and says hello.
-        const r = b.getBoundingClientRect();
-        const pic = img(who, 'freed');
-        Object.assign(pic.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px` });
-        document.body.append(pic);
-        animalVoice(who, pic, { name: Math.random() < 0.5 });
-        setTimeout(() => pic.remove(), 1600);
-        done();
-      });
-      stage.append(b);
+          setTimeout(() => animalVoice(id, free), 120);
+          setTimeout(() => free.classList.add('away'), 1400);
+          setTimeout(() => free.remove(), 3200);
+          popped++;
+          count.textContent = popped;
+          count.classList.remove('pop');
+          void count.offsetWidth;
+          count.classList.add('pop');
+        });
+        b.addEventListener('animationend', () => b.remove());
+        sea.append(b);
+      }
+      timer = setTimeout(blow, rand(700, 1300));
     }
-
-    return () => {
-      clearInterval(timer);
-      document.querySelectorAll('.freed').forEach((n) => n.remove());
-    };
+    blow();
+    return () => clearTimeout(timer);
   },
 };

@@ -2,17 +2,12 @@
 
 const BASE = import.meta.env.BASE_URL;
 
-// Long recordings: [start second, seconds to play]. Quiet ones get a gain.
-const CLIP = {
-  cow: [0, 2.6], duck: [0, 2.2], dog: [0, 1.8], lion: [0, 2.4], monkey: [0, 2.5], parrot: [0, 1.8], elephant: [0, 2.8],
-  penguin: [0, 3], zebra: [0, 2.2], bird: [0, 1.5], pig: [0.1, 2.2], goat: [0, 1.6], bee: [0, 2.2],
-  cricket: [0, 1.6], wolf: [0, 2.5], donkey: [0, 2.5], snore: [13.7, 2.5], seasplash: [0, 2], splash: [0, 1.6],
-  pops: [0, 1.6], applause: [0, 2.5], success: [0, 1.8], bells: [0, 1.8], munch: [0.9, 1.6], musicbox: [0, 6],
-  sheep: [0, 2], horse: [0, 2], rooster: [0, 2.6], hen: [0, 2], cat: [0, 1.6], frog: [0, 1.6], gull: [0, 1.8],
-  sparkle: [0, 1.6], magic: [0, 1.6], whistlebird: [0, 1.4], peacock: [0, 1.4], rubberduck: [0, 1], kiss: [0, 1],
-  boing: [0, 1.2], pop: [0, 0.8], mouse: [0, 1],
+// Loudest point of each recording (measured), so every animal plays at about the same loudness.
+const PEAK = {
+  cow: 0.162, pig: 0.100, piglet: 0.363, sheep: 0.341, lamb: 0.402, goat: 0.216, horse: 0.221, foal: 0.216, donkey: 0.294, rooster: 0.351, hen: 0.188, chick: 0.167, duck: 0.305, duckling: 0.129, goose: 0.158, turkey: 0.374, dog: 0.279, puppy: 0.302, cat: 0.208, kitten: 0.528, mouse: 0.174, parrot: 0.332, budgie: 0.145, lion: 0.221, tiger: 0.291, elephant: 0.248, zebra: 0.414, hippo: 0.401, monkey: 0.319, gorilla: 0.207, camel: 0.282, koala: 0.311, panda: 0.407, cheetah: 0.211, crocodile: 0.149, flamingo: 0.310, peacock: 0.462, toucan: 0.319, dolphin: 0.401, whale: 0.243, seal: 0.176, otter: 0.411, penguin: 0.489, penguinchick: 0.295, polarbear: 0.534, arcticfox: 0.309, reindeer: 0.348, snowyowl: 0.175, bear: 0.349, fox: 0.301, wolf: 0.206, deer: 0.311, squirrel: 0.339, hedgehog: 0.124, owl: 0.521, beaver: 0.145, frog: 0.448, bee: 0.408, butterfly: 0.077, woodpecker: 0.134, robin: 0.144, dragonfly: 0.065, grasshopper: 0.082, bubbles: 0.333, munch: 0.348, crab: 0.179, "laugh-girl": 0.215, "laugh-baby": 0.225,
 };
-const GAIN = { lion: 0.6, applause: 0.5, bells: 0.7, success: 0.6, munch: 2.5, pops: 1.6, goat: 2, mouse: 3, splash: 2.5, seasplash: 2.5, cricket: 2.5, snore: 4, sparkle: 1.3 };
+const gainOf = (name) => (PEAK[name] ? Math.min(4.5, Math.max(0.6, 0.33 / PEAK[name])) : 1);
+const MAX_SECONDS = 3.6;
 
 let ctx = null;
 let voice = null;
@@ -44,55 +39,32 @@ function load(name) {
 
 export function preload(names) {
   if (!audio()) return;
-  names.filter((n) => n !== 'hoot').forEach(load);
+  names.forEach(load);
 }
 
 // Play a recording. `solo` stops the previous animal voice, so voices do not pile up.
 export async function play(name, { rate = 1, solo = false, volume = 1 } = {}) {
   if (!audio()) return 0;
-  if (name === 'hoot') return hoot(rate);
   const buffer = await load(name);
   if (!buffer) return 0;
-  const [offset, max] = CLIP[name] || [0, 3];
-  const length = Math.min((buffer.duration - offset) / rate, max);
+  const length = Math.min(buffer.duration / rate, MAX_SECONDS);
   const source = ctx.createBufferSource();
   const gain = ctx.createGain();
   source.buffer = buffer;
   source.playbackRate.value = rate;
   source.connect(gain).connect(ctx.destination);
-  const level = (GAIN[name] || 1) * volume;
+  const level = gainOf(name) * volume;
   const now = ctx.currentTime;
   gain.gain.setValueAtTime(level, now);
   gain.gain.setValueAtTime(level, now + Math.max(0.05, length - 0.3));
   gain.gain.linearRampToValueAtTime(0, now + length);
-  source.start(now, offset);
+  source.start(now);
   source.stop(now + length + 0.05);
   if (solo) {
     voice?.stop();
     voice = source;
   }
   return length;
-}
-
-// An owl's soft "hoo... hoo-hoo", synthesised (the recordings found were either forest noise or a scary shriek).
-function hoot(rate = 1) {
-  const t0 = ctx.currentTime + 0.02;
-  [[0, 0.55], [0.75, 0.25], [1.05, 0.5]].forEach(([at, len]) => {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    const t = t0 + at;
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(430 * rate, t);
-    osc.frequency.linearRampToValueAtTime(370 * rate, t + len);
-    gain.gain.setValueAtTime(0, t);
-    gain.gain.linearRampToValueAtTime(0.35, t + 0.06);
-    gain.gain.setValueAtTime(0.35, t + len - 0.12);
-    gain.gain.linearRampToValueAtTime(0, t + len);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start(t);
-    osc.stop(t + len + 0.05);
-  });
-  return 1.6;
 }
 
 // ---------- synthesised notes (xylophone-like) ----------
@@ -118,7 +90,14 @@ export function note(midi, { at = 0, volume = 0.22, length = 1.1, type = 'triang
 
 // Little tunes for feedback.
 export const tada = () => [72, 76, 79, 84].forEach((n, i) => note(n, { at: i * 0.11, volume: 0.18 }));
-export const oops = () => [64, 60].forEach((n, i) => note(n, { at: i * 0.14, volume: 0.12, type: 'sine' }));
+// A wrong answer: a soft, friendly "oh-oh" (two gentle notes) and a kind word. Never harsh.
+const NEVER_MIND = ['לא נורא, נסו שוב', 'כמעט! עוד פעם', 'לא נורא, ננסה שוב'];
+let neverMindTurn = 0;
+export function oops(text) {
+  [67, 64].forEach((n, i) => note(n, { at: i * 0.18, volume: 0.1, length: 0.7, type: 'sine' }));
+  if (text === null) return;
+  say(text || NEVER_MIND[neverMindTurn++ % NEVER_MIND.length], 350);
+}
 export const blip = (n = 79) => note(n, { volume: 0.14, length: 0.4 });
 
 // ---------- Hebrew speech ----------

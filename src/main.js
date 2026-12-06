@@ -1,24 +1,40 @@
-import '@fontsource/varela-round';
+import '@fontsource-variable/rubik';
 import './style.css';
 import { audio, hush, startMusic, stopMusic, musicPlaying, isSpeechOn, setSpeech, say, play, preload } from './audio.js';
-import { el, img, tap, bump, burst, rand } from './util.js';
-import { ANIMALS } from './data.js';
+import { el, img, tap, burst, shuffle, animalVoice } from './util.js';
+import { ANIMALS, GROWNUPS } from './data.js';
 import worlds from './games/worlds.js';
-import board from './games/board.js';
+import album from './games/album.js';
+import quiz from './games/quiz.js';
+import babies from './games/babies.js';
+import feed from './games/feed.js';
 import hide from './games/hide.js';
+import shadow from './games/shadow.js';
+import memory from './games/memory.js';
 import bubbles from './games/bubbles.js';
 import piano from './games/piano.js';
-import quiz from './games/quiz.js';
-import feed from './games/feed.js';
-import babies from './games/babies.js';
-import shadow from './games/shadow.js';
 import count from './games/count.js';
-import color from './games/color.js';
+import puzzle from './games/puzzle.js';
 import night from './games/night.js';
+import peekaboo from './games/peekaboo.js';
+import magic from './games/magic.js';
+import pet from './games/pet.js';
+import train from './games/train.js';
+import where from './games/where.js';
 
 const BASE = import.meta.env.BASE_URL;
-const GAMES = [worlds, board, hide, bubbles, piano, quiz, feed, babies, shadow, count, color, night];
+// Games for the littlest one (age 1-2): only touching, nothing to get wrong.
+const LITTLE = [peekaboo, magic, pet, train, where];
+const BIGGER = [worlds, album, quiz, babies, feed, hide, shadow, memory, bubbles, piano, count, puzzle, night];
+const GAMES = [...LITTLE, ...BIGGER];
 const BOOKS = 'https://natan50300.github.io/tohar-heleni-books/';
+
+const ICONS = {
+  home: '<svg viewBox="0 0 24 24"><path d="M3 11.2 12 3.5l9 7.7V20a1 1 0 0 1-1 1h-5.2v-6.2H9.2V21H4a1 1 0 0 1-1-1z"/></svg>',
+  music: '<svg viewBox="0 0 24 24"><path d="M9 17.5a3 3 0 1 1-2-2.8V5.6L19 3v11.5a3 3 0 1 1-2-2.8V7.4L9 9.2z"/></svg>',
+  speech: '<svg viewBox="0 0 24 24"><path d="M3 9.5h3.8L12 5v14l-5.2-4.5H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  book: '<svg viewBox="0 0 24 24"><path d="M4 4.5c2.8-.9 5.5-.6 8 1.2v14c-2.5-1.8-5.2-2.1-8-1.2zM20 4.5c-2.8-.9-5.5-.6-8 1.2v14c2.5-1.8 5.2-2.1 8-1.2z"/></svg>',
+};
 
 const app = document.getElementById('app');
 let cleanup = null;
@@ -32,7 +48,7 @@ function route() {
   cleanup?.();
   cleanup = null;
   hush();
-  document.querySelectorAll('.says, .particle, .confetti, .flyer, .freed').forEach((n) => n.remove());
+  document.querySelectorAll('.says, .particle, .confetti, .flyer, .drag-ghost').forEach((n) => n.remove());
   if (game) openGame(game);
   else home();
   window.scrollTo(0, 0);
@@ -40,110 +56,125 @@ function route() {
 
 // ---------- home ----------
 
-const PARADE = ['cow', 'duck', 'rabbit', 'elephant', 'monkey', 'penguin', 'lion', 'pig', 'cat', 'dog', 'giraffe', 'frog', 'unicorn', 'turtle'];
-
 function home() {
   const page = el('div', 'home');
+
   const head = el('header', 'home-head');
-  const title = el('h1', 'home-title', '<span>החיות של</span> טוהר והלני');
+  const title = el('h1', 'home-title', '<small>העולם של</small>החיות של טוהר והלני');
   const tools = el('div', 'tools');
   tools.append(musicButton(), speechButton());
   head.append(title, tools);
 
   // Tohar and Heleni with the animals (drawn in ChatGPT from their character sheets). A touch makes them laugh.
-  const hero = el('div', 'hero');
+  const hero = el('section', 'hero');
   const heroImg = new Image();
   heroImg.src = `${BASE}art/hero.webp`;
   heroImg.alt = 'טוהר והלני עם החיות';
   heroImg.draggable = false;
-  hero.append(heroImg);
+  const heroText = el('div', 'hero-text', `<b>בואו נכיר את החיות!</b><span>${Object.keys(ANIMALS).length} חיות, הקולות האמיתיים שלהן ו-${GAMES.length} משחקים</span>`);
+  hero.append(heroImg, heroText);
   tap(hero, (e) => {
     play(Math.random() < 0.5 ? 'laugh-girl' : 'laugh-baby', { solo: true });
-    burst({ x: e.clientX, y: e.clientY }, ['red_heart', 'sparkles', 'star'], 10);
+    burst({ x: e.clientX, y: e.clientY }, ['heart', 'spark', 'star'], 12);
   });
 
-  const parade = el('div', 'parade');
-  PARADE.forEach((id, i) => {
-    const p = img(id, 'parader');
-    p.style.animationDelay = `${i * 0.18}s`;
-    tap(p, () => {
-      bump(p, 'jump');
-      burst(p, ['sparkles'], 5);
-      play(ANIMALS[id].snd, { rate: ANIMALS[id].rate || 1, solo: true });
-      say(ANIMALS[id].he, 700);
+  // A ribbon of real animals; each one answers a touch.
+  const strip = el('section', 'strip');
+  const ribbon = el('div', 'ribbon');
+  const who = shuffle(GROWNUPS).slice(0, 18);
+  who.forEach((id, i) => {
+    const b = el('button', 'friend');
+    b.style.setProperty('--d', `${i * 60}ms`);
+    const pic = img(id);
+    b.append(pic, el('span', 'friend-name', ANIMALS[id].he));
+    tap(b, () => {
+      animalVoice(id, pic);
+      burst(pic, ['spark', 'star'], 6);
     });
-    parade.append(p);
+    ribbon.append(b);
   });
-  preload(PARADE.map((id) => ANIMALS[id].snd));
+  strip.append(el('h2', 'section-title', 'נגעו בחיה ותשמעו אותה'), ribbon);
+  preload(who.slice(0, 8).map((id) => ANIMALS[id].snd));
 
-  const grid = el('div', 'games');
-  GAMES.forEach((g, i) => {
+  const card = (g, i) => {
     const a = el('a', 'game-card');
     a.href = `#/${g.id}`;
     a.style.setProperty('--a', g.color[0]);
     a.style.setProperty('--b', g.color[1]);
-    a.style.animationDelay = `${i * 45}ms`;
-    a.append(img(g.icon, 'game-icon'), el('span', 'game-title', g.title), el('span', 'game-sub', g.sub));
-    grid.append(a);
-  });
+    a.style.setProperty('--d', `${i * 40}ms`);
+    a.append(img(g.icon, 'game-pop'), el('span', 'game-title', g.title), el('span', 'game-sub', g.sub));
+    return a;
+  };
+  const little = el('div', 'games');
+  LITTLE.forEach((g, i) => little.append(card(g, i)));
+  const grid = el('div', 'games');
+  BIGGER.forEach((g, i) => grid.append(card(g, i)));
   const books = el('a', 'game-card books');
   books.href = BOOKS;
-  books.style.setProperty('--a', '#f1e6d2');
-  books.style.setProperty('--b', '#e9b9a8');
-  books.append(img('books', 'game-icon'), el('span', 'game-title', 'הספרים שלנו'), el('span', 'game-sub', 'ספרי חיות לפני השינה'));
+  books.style.setProperty('--a', '#f6e7cf');
+  books.style.setProperty('--b', '#e4a98f');
+  books.append(el('span', 'game-pop book-icon', ICONS.book), el('span', 'game-title', 'הספרים שלנו'), el('span', 'game-sub', 'סיפורים לפני השינה'));
   grid.append(books);
 
-  const foot = el('footer', 'credits', 'ציורי החיות: Microsoft Fluent Emoji (רישיון MIT). צלילים: Mixkit, Suno ו-Wikimedia Commons.');
-  page.append(head, hero, parade, grid, foot);
+  const foot = el(
+    'footer',
+    'credits',
+    'ציורי החיות והרקעים נוצרו במיוחד עם ChatGPT. קולות החיות הם הקלטות אמיתיות מארכיון BBC Sound Effects (רישיון RemArc, לשימוש אישי ומשפחתי).',
+  );
+  page.append(head, hero, strip, el('h2', 'section-title', 'לקטנטנות (גיל שנה-שנתיים)'), little, el('h2', 'section-title', 'משחקים'), grid, foot);
   app.replaceChildren(page);
   document.title = 'החיות של טוהר והלני';
 }
 
-function musicButton() {
-  const b = el('button', 'tool');
+function toolButton(icon, isOn, toggle, labels) {
+  const b = el('button', 'tool', icon);
   const draw = () => {
-    b.innerHTML = musicPlaying() ? '♪' : '<s>♪</s>';
-    b.title = musicPlaying() ? 'מנגינה: פועלת' : 'מנגינה: כבויה';
-    b.classList.toggle('off', !musicPlaying());
+    b.classList.toggle('off', !isOn());
+    b.title = isOn() ? labels[0] : labels[1];
+    b.setAttribute('aria-label', b.title);
   };
   b.addEventListener('click', () => {
-    if (musicPlaying()) stopMusic();
-    else startMusic(location.hash.includes('night') ? 'night' : 'day');
+    toggle();
     draw();
   });
   draw();
   return b;
 }
 
-function speechButton() {
-  const b = el('button', 'tool');
-  const draw = () => {
-    b.innerHTML = isSpeechOn() ? '🗣️' : '<s>🗣️</s>';
-    b.title = isSpeechOn() ? 'אומרים את השמות' : 'בלי דיבור';
-    b.classList.toggle('off', !isSpeechOn());
-  };
-  b.addEventListener('click', () => {
-    setSpeech(!isSpeechOn());
-    draw();
-    if (isSpeechOn()) say('שלום!');
-  });
-  draw();
-  return b;
-}
+const musicButton = () =>
+  toolButton(
+    ICONS.music,
+    musicPlaying,
+    () => (musicPlaying() ? stopMusic() : startMusic(location.hash.includes('night') ? 'night' : 'day')),
+    ['מנגינה פועלת', 'מנגינה כבויה'],
+  );
+
+const speechButton = () =>
+  toolButton(
+    ICONS.speech,
+    isSpeechOn,
+    () => {
+      setSpeech(!isSpeechOn());
+      if (isSpeechOn()) say('שלום!');
+    },
+    ['אומרים את השמות', 'בלי דיבור'],
+  );
 
 // ---------- a game ----------
 
 function openGame(g) {
-  const page = el('div', 'play');
+  const page = el('div', `play p-${g.id}`);
   page.style.setProperty('--a', g.color[0]);
   page.style.setProperty('--b', g.color[1]);
   const bar = el('div', 'bar');
-  const homeBtn = el('a', 'home-btn');
+  const homeBtn = el('a', 'tool home-btn', ICONS.home);
   homeBtn.href = '#/';
-  homeBtn.append(img('house'));
+  homeBtn.setAttribute('aria-label', 'הביתה');
   const tools = el('div', 'tools');
   tools.append(musicButton(), speechButton());
-  bar.append(homeBtn, el('h2', 'bar-title', g.title), tools);
+  const name = el('h2', 'bar-title');
+  name.append(img(g.icon, 'bar-icon'), document.createTextNode(g.title));
+  bar.append(homeBtn, name, tools);
   const stage = el('div', `stage s-${g.id}`);
   page.append(bar, stage);
   app.replaceChildren(page);

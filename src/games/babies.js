@@ -1,69 +1,87 @@
-// Mother and baby: a mother calls for her little one. Which baby is hers?
-import { ANIMALS, MOMS, BABY_IMG } from '../data.js';
+// Where is my mother? A real baby animal looks for its mother; touch the right one and the baby runs to her.
+import { ANIMALS, BABIES } from '../data.js';
 import { play, say, tada, oops, preload } from '../audio.js';
-import { el, img, tap, bump, burst, pick, sample, shuffle, wait, animalVoice, confetti } from '../util.js';
+import { el, img, backdrop, tap, bump, burst, sample, shuffle, wait, cheer, progress, landscape, animalVoice } from '../util.js';
 import { flyTo } from '../fly.js';
+
+const MOTHERS = Object.keys(BABIES);
+const ROUNDS = 5;
 
 export default {
   id: 'babies',
-  title: 'אמא ותינוק',
-  sub: 'מחזירים כל גור לאמא שלו',
-  icon: 'hatching_chick',
-  color: ['#ffc6e0', '#ff8fa3'],
+  title: 'איפה אמא?',
+  sub: 'מחזירים כל תינוק לאמא שלו',
+  icon: 'babyelephant',
+  color: ['#ffb4c8', '#c86dd7'],
   mount(stage) {
-    stage.classList.add('babies-game');
-    preload(MOMS.map((id) => ANIMALS[id].snd));
-    let last = null;
-    let wins = 0;
-    let alive = true;
+    const prog = progress(ROUNDS);
+    const baby = el('div', 'baby-spot');
+    const moms = el('div', 'moms');
+    stage.append(prog.node, baby, moms);
+    let round = 0;
+    let order = shuffle(MOTHERS);
 
-    function round() {
-      if (!alive) return;
-      stage.replaceChildren();
-      let mom = pick(MOMS);
-      while (mom === last) mom = pick(MOMS);
-      last = mom;
-      const home = el('div', 'mom');
-      const momPic = img(mom, 'mom-pic');
-      home.append(momPic, el('div', 'mom-call', 'איפה התינוק שלי?'));
-      const kids = el('div', 'kids');
-      const choices = shuffle([mom, ...sample(MOMS.filter((m) => m !== mom), wins >= 4 ? 2 : 1)]);
-      stage.append(home, kids);
-      tap(momPic, () => animalVoice(mom, momPic, { name: false }));
-      say(`אמא ${ANIMALS[mom].he} מחפשת את התינוק שלה`, 300);
+    async function next() {
+      if (round === ROUNDS) {
+        cheer(stage, 'כל התינוקות עם אמא!');
+        say('כל הכבוד! כל התינוקות מצאו את אמא');
+        await wait(2700);
+        if (!stage.isConnected) return;
+        round = 0;
+        prog.set(0);
+        order = shuffle(MOTHERS);
+      }
+      const mom = order.pop();
+      const kid = BABIES[mom];
+      const others = sample(MOTHERS.filter((m) => m !== mom), landscape() ? 3 : 2);
+      preload([ANIMALS[kid].snd, ANIMALS[mom].snd]);
       let done = false;
 
-      choices.forEach((c) => {
-        const b = el('button', 'kid');
-        const k = img(BABY_IMG[c] || c);
-        b.append(k);
-        tap(b, async () => {
-          if (done) return;
-          if (c !== mom) {
-            bump(b, 'shake');
-            oops();
-            say('זה לא התינוק שלה');
-            return;
-          }
-          done = true;
-          await flyTo(k, momPic, { scale: 0.55 });
-          b.style.visibility = 'hidden';
-          const baby = img(BABY_IMG[c] || c, 'with-mom');
-          home.append(baby);
-          home.querySelector('.mom-call').textContent = 'מצאתי! 💕';
-          burst(momPic, ['red_heart', 'sparkles'], 12);
-          tada();
-          animalVoice(mom, momPic, { name: false });
-          say('יופי! התינוק חזר לאמא!', 1000);
-          if (++wins % 5 === 0) confetti();
-          await wait(3200);
-          round();
-        });
-        kids.append(b);
-      });
-    }
+      const kidPic = img(kid, 'baby-pic');
+      const ask = el('div', 'ask', 'איפה אמא שלי?');
+      stage.querySelector('.soft-bg')?.remove();
+      stage.prepend(backdrop(ANIMALS[mom].g, 'soft-bg'));
+      baby.replaceChildren(kidPic, ask);
+      bump(kidPic, 'arrive');
+      tap(kidPic, () => animalVoice(kid, kidPic, { name: false }));
 
-    round();
-    return () => (alive = false);
+      moms.replaceChildren();
+      shuffle([mom, ...others]).forEach((id, i) => {
+        const card = el('button', 'mom');
+        card.style.setProperty('--d', `${i * 80}ms`);
+        const pic = img(id);
+        card.append(pic, el('span', 'choice-name', ANIMALS[id].he));
+        tap(card, async () => {
+          if (done) return;
+          if (id === mom) {
+            done = true;
+            ask.remove();
+            tada();
+            card.classList.add('right');
+            await flyTo(kidPic, pic, { scale: 0.55, ms: 800 });
+            kidPic.style.visibility = 'hidden';
+            const small = img(kid, 'with-mom');
+            card.append(small);
+            burst(card, ['heart', 'heart', 'spark'], 14);
+            await animalVoice(mom, pic, { name: false });
+            say(`${ANIMALS[kid].he} ו${ANIMALS[mom].he}`, 200);
+            round++;
+            prog.set(round);
+            await wait(2600);
+            if (stage.isConnected) next();
+          } else {
+            bump(card, 'shake');
+            oops(`לא נורא. זאת לא אמא שלי, נסו שוב`);
+          }
+        });
+        moms.append(card);
+      });
+      await wait(500);
+      if (stage.isConnected && !done) {
+        animalVoice(kid, kidPic, { name: false, text: 'איפה אמא?' });
+        say(`${ANIMALS[kid].he} מחפש את אמא`.replace('מחפש', ANIMALS[kid].f ? 'מחפשת' : 'מחפש'), 1400);
+      }
+    }
+    next();
   },
 };

@@ -1,65 +1,73 @@
-// Whose shadow is it? A dark shape at the top; touch the animal that matches it.
-import { ANIMALS } from '../data.js';
+// Whose shadow is it? A dark shape waits; find the animal, and the shadow fills with color.
+import { ANIMALS, GROWNUPS } from '../data.js';
 import { say, tada, oops, preload } from '../audio.js';
-import { el, img, tap, bump, burst, pick, sample, shuffle, wait, animalVoice, confetti } from '../util.js';
+import { el, img, backdrop, tap, bump, burst, sample, shuffle, wait, cheer, progress, landscape, animalVoice } from '../util.js';
 
-const POOL = ['cow', 'pig', 'horse', 'rooster', 'duck', 'dog', 'cat', 'rabbit', 'elephant', 'giraffe', 'lion', 'monkey', 'zebra', 'penguin', 'turtle', 'snail', 'butterfly', 'dolphin', 'spouting_whale', 'octopus', 'crab', 'owl', 'kangaroo', 'camel', 'flamingo', 'hedgehog', 'bird', 'frog', 'unicorn', 'koala', 'sloth'];
+const ROUNDS = 6;
 
 export default {
   id: 'shadow',
   title: 'של מי הצל?',
-  sub: 'מוצאים את החיה לפי הצל',
-  icon: 'sun',
-  color: ['#9aa7ff', '#5d6bd8'],
+  sub: 'מוצאים את החיה לפי הצורה',
+  icon: 'cat',
+  color: ['#c5b5ff', '#6a5acd'],
   mount(stage) {
-    stage.classList.add('shadow-game');
-    preload(POOL.map((id) => ANIMALS[id].snd));
-    let last = null;
-    let wins = 0;
-    let alive = true;
+    const prog = progress(ROUNDS);
+    const box = el('div', 'shadow-box');
+    const row = el('div', 'choices');
+    stage.append(prog.node, box, row);
+    let round = 0;
+    let order = shuffle(GROWNUPS);
 
-    function round() {
-      if (!alive) return;
-      stage.replaceChildren();
-      let who = pick(POOL);
-      while (who === last) who = pick(POOL);
-      last = who;
-      const top = el('div', 'shadow-top');
-      const shade = img(who, 'shade');
-      top.append(shade);
-      const row = el('div', 'options');
-      const n = wins >= 6 ? 4 : wins >= 3 ? 3 : 2;
-      const opts = shuffle([who, ...sample(POOL.filter((p) => p !== who), n - 1)]);
-      stage.append(top, row);
-      say('של מי הצל?', 300);
+    async function next() {
+      if (round === ROUNDS) {
+        cheer(stage, 'עיניים של נשר!');
+        say('כל הכבוד! מצאתן את כל הצללים');
+        await wait(2600);
+        if (!stage.isConnected) return;
+        round = 0;
+        prog.set(0);
+        order = shuffle(GROWNUPS);
+      }
+      const id = order.pop();
+      const others = sample(GROWNUPS.filter((o) => o !== id && ANIMALS[o].g !== ANIMALS[id].g), landscape() ? 3 : 2);
+      preload([ANIMALS[id].snd]);
       let done = false;
-      opts.forEach((o) => {
-        const b = el('button', 'option');
+      const sh = img(id, 'shadow-pic');
+      stage.querySelector('.soft-bg')?.remove();
+      stage.prepend(backdrop(ANIMALS[id].g, 'soft-bg'));
+      box.replaceChildren(sh);
+      bump(sh, 'arrive');
+      row.replaceChildren();
+      shuffle([id, ...others]).forEach((o, i) => {
+        const card = el('button', 'choice');
+        card.style.setProperty('--d', `${i * 70}ms`);
         const pic = img(o);
-        b.append(pic);
-        tap(b, async () => {
+        card.append(pic, el('span', 'choice-name', ANIMALS[o].he));
+        tap(card, async () => {
           if (done) return;
-          if (o !== who) {
-            bump(b, 'shake');
+          if (o === id) {
+            done = true;
+            tada();
+            card.classList.add('right');
+            sh.classList.add('lit');
+            burst(sh, ['star', 'spark'], 16);
+            await wait(500);
+            await animalVoice(id, sh);
+            round++;
+            prog.set(round);
+            await wait(2100);
+            if (stage.isConnected) next();
+          } else {
+            bump(card, 'shake');
             oops();
-            return;
           }
-          done = true;
-          shade.classList.add('lit');
-          b.classList.add('right');
-          burst(shade, ['star', 'sparkles'], 12);
-          tada();
-          await wait(300);
-          animalVoice(who, shade);
-          if (++wins % 5 === 0) confetti();
-          await wait(2800);
-          round();
         });
-        row.append(b);
+        row.append(card);
       });
+      await wait(400);
+      if (stage.isConnected && round === 0) say('של מי הצל הזה?');
     }
-
-    round();
-    return () => (alive = false);
+    next();
   },
 };

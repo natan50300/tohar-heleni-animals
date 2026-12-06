@@ -1,5 +1,5 @@
 // Offline support. Scope is the folder this file is served from (the GitHub Pages base path).
-const RUNTIME = 'animals-v1';
+const RUNTIME = 'animals-v2';
 const SCOPE = self.registration.scope;
 
 self.addEventListener('install', (e) => {
@@ -7,7 +7,14 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(RUNTIME).then((c) => c.add(SCOPE)).catch(() => {}));
 });
 
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', (e) =>
+  e.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== RUNTIME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  ),
+);
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
