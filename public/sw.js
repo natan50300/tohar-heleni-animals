@@ -1,5 +1,5 @@
 // Offline support. Scope is the folder this file is served from (the GitHub Pages base path).
-const RUNTIME = 'animals-v2';
+const RUNTIME = 'animals-v3';
 const SCOPE = self.registration.scope;
 
 self.addEventListener('install', (e) => {

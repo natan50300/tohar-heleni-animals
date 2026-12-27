@@ -10,7 +10,10 @@ import babies from './games/babies.js';
 import feed from './games/feed.js';
 import hide from './games/hide.js';
 import shadow from './games/shadow.js';
-import memory from './games/memory.js';
+import memory, { mouseMemory } from './games/memory.js';
+import mouseMaze from './games/mouse-maze.js';
+import mouseDress from './games/mouse-dress.js';
+import mouseCount from './games/mouse-count.js';
 import bubbles from './games/bubbles.js';
 import piano from './games/piano.js';
 import count from './games/count.js';
@@ -26,7 +29,9 @@ const BASE = import.meta.env.BASE_URL;
 // Games for the littlest one (age 1-2): only touching, nothing to get wrong.
 const LITTLE = [peekaboo, magic, pet, train, where];
 const BIGGER = [worlds, album, quiz, babies, feed, hide, shadow, memory, bubbles, piano, count, puzzle, night];
-const GAMES = [...LITTLE, ...BIGGER];
+// The mouse's own games open the list.
+const MOUSE = [mouseDress, mouseMaze, mouseCount, mouseMemory];
+const GAMES = [...MOUSE, ...LITTLE, ...BIGGER];
 const BOOKS = 'https://natan50300.github.io/tohar-heleni-books/';
 
 const ICONS = {
@@ -52,6 +57,13 @@ function route() {
   if (game) openGame(game);
   else home();
   window.scrollTo(0, 0);
+}
+
+// A game's picture: an animal, or a picture of its own (the mouse).
+function gameIcon(g, cls) {
+  const i = img(g.icon || 'cow', cls);
+  if (g.iconSrc) i.src = g.iconSrc;
+  return i;
 }
 
 // ---------- home ----------
@@ -146,7 +158,7 @@ function home() {
     a.style.setProperty('--a', g.color[0]);
     a.style.setProperty('--b', g.color[1]);
     a.style.setProperty('--d', `${i * 40}ms`);
-    a.append(img(g.icon, 'game-pop'), el('span', 'game-title', g.title), el('span', 'game-sub', g.sub));
+    a.append(gameIcon(g, 'game-pop'), el('span', 'game-title', g.title), el('span', 'game-sub', g.sub));
     return a;
   };
   // All the games together in one list.
@@ -216,7 +228,7 @@ function openGame(g) {
   const tools = el('div', 'tools');
   tools.append(musicButton(), speechButton());
   const name = el('h2', 'bar-title');
-  name.append(img(g.icon, 'bar-icon'), document.createTextNode(g.title));
+  name.append(gameIcon(g, 'bar-icon'), document.createTextNode(g.title));
   bar.append(homeBtn, name, tools);
   const stage = el('div', `stage s-${g.id}`);
   page.append(bar, stage);
