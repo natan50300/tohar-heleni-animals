@@ -2415,14 +2415,14 @@ a {
   }
 }
 
-/* ---------- Pitzi the mouse ---------- */
+/* ---------- Noni the mouse ---------- */
 
-.pitzi {
+.noni {
   position: relative;
   padding: 0;
   background: none;
 }
-.pitzi > img:first-child {
+.noni > img:first-child {
   display: block;
   width: 100%;
   height: 100%;

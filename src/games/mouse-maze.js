@@ -15,8 +15,8 @@ const SVG = 'http://www.w3.org/2000/svg';
 
 export default {
   id: 'mouse-maze',
-  title: 'המבוך של פיצי',
-  sub: 'עוזרים לפיצי להגיע לגבינה',
+  title: 'המבוך של נוני',
+  sub: 'עוזרים לנוני להגיע לגבינה',
   iconSrc: mouseSrc('run'),
   color: ['#b6ec7a', '#3f9d5a'],
   mount(stage) {
