@@ -25,7 +25,7 @@ const THINGS = [
 
 export default {
   id: 'mouse-dress',
-  title: 'מלבישים את פיצי',
+  title: 'מלבישים את נוני',
   sub: 'כובעים, משקפיים ובלונים',
   iconSrc: mouseSrc('happy'),
   color: ['#ffb6d0', '#d9559a'],

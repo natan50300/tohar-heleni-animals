@@ -4,7 +4,7 @@ import { note, say } from './audio.js';
 
 const BASE = import.meta.env.BASE_URL;
 
-export const NAME = 'פיצי'; // placeholder until the girls choose a name
+export const NAME = 'נוני';
 export const mouseSrc = (id) => `${BASE}mouse/${id}.webp`;
 export const POSES = ['happy', 'wave', 'eat', 'run', 'sleep', 'surprised'];
 
@@ -25,7 +25,7 @@ export function squeak() {
 
 // The mouse as a friend that answers a touch.
 export function friend(pose, cls, text) {
-  const b = el('button', `pitzi ${cls}`);
+  const b = el('button', `noni ${cls}`);
   const pic = mouseImg(pose);
   b.append(pic);
   tap(b, () => {

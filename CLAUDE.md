@@ -26,7 +26,7 @@
 - `src/fly.js` – `flyTo`: תמונה שעפה ממקום למקום (אוכל לפה, תינוק לאמא, אביזר לעכבר).
 - `src/games/*.js` – 22 משחקים ב-21 קבצים (ב-`memory.js` יש שניים). כל אחד `{id,title,sub,icon,color,mount(stage)→cleanup}`. `icon` = id של חיה; במשחקי העכבר יש במקומו `iconSrc` = כתובת תמונה.
 - `public/animals/` – ציורי חיות ריאליסטיים מ-ChatGPT (דפים של 6 חיות על רקע שקוף) חתוכים ב-`scripts/slice.mjs`. המקור ב-`raw/sheets/`.
-- העכבר שלנו (דמות מקורית, לא מיקי ולא דומה לדיסני; שם זמני "פיצי" ב-`src/mouse.js`): `public/mouse/` = 6 תנוחות + 16 אביזרים וחפצים (מקור: `raw/sheets/mouse-poses.png`, `mouse-things.png`; `OUT=public/mouse`). 4 משחקים: `mouse-dress` (מלבישים את פיצי), `mouse-maze` (המבוך של פיצי), `mouse-count` (סופרים עם פיצי, עד 5), `mouse-memory` (הזיכרון של פיצי, בתוך `memory.js`).
+- העכבר שלנו (דמות מקורית, לא מיקי ולא דומה לדיסני; השם שלו "נוני", מוגדר ב-`src/mouse.js`): `public/mouse/` = 6 תנוחות + 16 אביזרים וחפצים (מקור: `raw/sheets/mouse-poses.png`, `mouse-things.png`; `OUT=public/mouse`). 4 משחקים: `mouse-dress` (מלבישים את נוני), `mouse-maze` (המבוך של נוני), `mouse-count` (סופרים עם נוני, עד 5), `mouse-memory` (הזיכרון של נוני, בתוך `memory.js`).
 - `public/food/`, `public/props/` – אוכל ומחבואים (אותה שיטה, `OUT=public/food node scripts/slice.mjs ...`).
 - `public/bg/` – 9 רקעים מצוירים מ-ChatGPT (farm safari jungle sea snow forest garden home night). `node scripts/bg.mjs <name>` ממיר מ-`raw/bg/<name>.png`.
 - `public/sounds/` – הקלטות אמיתיות מארכיון BBC Sound Effects (רישיון RemArc, שימוש אישי). `scripts/sounds.mjs` = רשימת id + התחלה + אורך, חותך MP3 בלי קידוד מחדש. הצחוקים, מחיאות הכפיים ו-`pop` לא ברשימה הזאת.
