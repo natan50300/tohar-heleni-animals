@@ -25,7 +25,7 @@
 - `src/util.js` – `img` (animals/), `foodImg`, `propImg`, `backdrop(רקע)`, `tap`, `animalVoice`, `burst` (כוכבים/לבבות SVG), `cheer`, `progress`.
 - `src/games/*.js` – 18 משחקים. כל אחד `{id,title,sub,icon,color,mount(stage)→cleanup}`.
 - `public/animals/` – ציורי חיות ריאליסטיים מ-ChatGPT (דפים של 6 חיות על רקע שקוף) חתוכים ב-`scripts/slice.mjs`. המקור ב-`raw/sheets/`.
-- העכבר שלנו (דמות מקורית, לא מיקי ולא דומה לדיסני; שם זמני "פיצי" ב-`src/mouse.js`): `public/mouse/` = 6 תנוחות + 16 אביזרים וגבינות (מקור: `raw/sheets/mouse-poses.png`, `mouse-things.png`; `OUT=public/mouse`). משחקים: `mouse-dress`, `mouse-maze`, `mouse-count`, והזיכרון שלו בתוך `memory.js`.
+- העכבר שלנו (דמות מקורית, לא מיקי ולא דומה לדיסני; השם שלו "פיצי", מוגדר ב-`src/mouse.js`): `public/mouse/` = 6 תנוחות + 16 אביזרים וגבינות (מקור: `raw/sheets/mouse-poses.png`, `mouse-things.png`; `OUT=public/mouse`). משחקים: `mouse-dress`, `mouse-maze`, `mouse-count`, והזיכרון שלו בתוך `memory.js`.
 - `public/food/`, `public/props/` – אוכל ומחבואים (אותה שיטה, `OUT=public/food node scripts/slice.mjs ...`).
 - `public/bg/` – 9 רקעים מצוירים מ-ChatGPT (farm safari jungle sea snow forest garden home night). `node scripts/bg.mjs <name>` ממיר מ-`raw/bg/<name>.png`.
 - `public/sounds/` – הקלטות אמיתיות מארכיון BBC Sound Effects (רישיון RemArc, שימוש אישי). `scripts/sounds.mjs` = רשימת id + התחלה + אורך, חותך MP3 בלי קידוד מחדש.

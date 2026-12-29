@@ -4,7 +4,7 @@ import { note, say } from './audio.js';
 
 const BASE = import.meta.env.BASE_URL;
 
-export const NAME = 'פיצי'; // placeholder until the girls choose a name
+export const NAME = 'פיצי';
 export const mouseSrc = (id) => `${BASE}mouse/${id}.webp`;
 export const POSES = ['happy', 'wave', 'eat', 'run', 'sleep', 'surprised'];
 
