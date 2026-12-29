@@ -243,7 +243,13 @@ route();
 // ---------- offline and updates ----------
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register(BASE + 'sw.js', { scope: BASE }).catch(() => {});
+  const sw = navigator.serviceWorker;
+  // Store all the pictures and sounds on the phone (public/sw.js). Asked again whenever the page opens, the internet
+  // comes back or a new version takes over; files that are already stored are not downloaded again.
+  const fill = () => sw.ready.then((r) => r.active?.postMessage('fill'));
+  sw.register(BASE + 'sw.js', { scope: BASE }).then(fill).catch(() => {});
+  sw.addEventListener('controllerchange', fill);
+  window.addEventListener('online', fill);
 }
 
 // A newer version on the site? Reload when the app comes back to the screen.
