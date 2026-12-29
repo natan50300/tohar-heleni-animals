@@ -94,7 +94,7 @@ const animalCard = (id) => ({ key: id, src: animalSrc(id), sound: ANIMALS[id].sn
 
 const POSE_SAYS = { happy: 'שמח', wave: 'אומר שלום', eat: 'אוכל גבינה', run: 'רץ', sleep: 'ישן', surprised: 'מופתע' };
 const mouseCard = (pose) => ({
-  key: `pitzi-${pose}`,
+  key: `noni-${pose}`,
   src: mouseSrc(pose),
   voice: async (pic) => {
     squeak();
@@ -106,12 +106,12 @@ const mouseCard = (pose) => ({
 
 export const mouseMemory = memoryGame({
   id: 'mouse-memory',
-  title: 'הזיכרון של פיצי',
-  sub: 'זוגות של פיצי והחברים',
+  title: 'הזיכרון של נוני',
+  sub: 'זוגות של נוני והחברים',
   iconSrc: mouseSrc('surprised'),
   color: ['#c9b2ff', '#7a5bd0'],
   back: `<img src="${mouseSrc('cheese')}" alt="">`,
-  win: 'פיצי גאה בכן!',
+  win: 'נוני גאה בכן!',
   intro: 'מוצאים שני קלפים זהים',
   pick: (pairs) => {
     const mine = Math.ceil(pairs / 2);

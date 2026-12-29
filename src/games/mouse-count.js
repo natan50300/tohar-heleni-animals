@@ -13,7 +13,7 @@ const KINDS = [
 
 export default {
   id: 'mouse-count',
-  title: 'סופרים עם פיצי',
+  title: 'סופרים עם נוני',
   sub: 'גבינות ובלונים, עד חמש',
   iconSrc: mouseSrc('eat'),
   color: ['#ffd76b', '#ee8a2f'],
